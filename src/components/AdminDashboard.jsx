@@ -7,8 +7,6 @@ export default function AdminDashboard() {
   const [description, setDescription] = useState('');
   const [dateLabel, setDateLabel] = useState(''); // Maps to date_label
   const [eventDate, setEventDate] = useState(''); // Maps to event_date
-  const [visualIcon, setVisualIcon] = useState('Calendario'); // Maps to visual_icon
-  const [status, setStatus] = useState('Publicado (Visible en la Web)'); // Maps to status
   
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -32,19 +30,18 @@ export default function AdminDashboard() {
     fetchEvents();
   }, []);
 
-  // 2. Insert or Update logic mapping to your keys
+  // 2. Insert or Update logic mapping to your confirmed keys
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setMessage('');
 
+    // Only sending columns we are 100% sure exist in your schema
     const payload = {
       title,
       description,
       date_label: dateLabel,
-      event_date: eventDate,
-      visual_icon: visualIcon,
-      status: status
+      event_date: eventDate
     };
 
     if (editingId) {
@@ -99,8 +96,6 @@ export default function AdminDashboard() {
     setDescription(event.description || '');
     setDateLabel(event.date_label || '');
     setEventDate(event.event_date || '');
-    setVisualIcon(event.visual_icon || 'Calendario');
-    setStatus(event.status || 'Publicado (Visible en la Web)');
   };
 
   const clearForm = () => {
@@ -109,8 +104,6 @@ export default function AdminDashboard() {
     setDescription('');
     setDateLabel('');
     setEventDate('');
-    setVisualIcon('Calendario');
-    setStatus('Publicado (Visible en la Web)');
   };
 
   return (
@@ -141,25 +134,6 @@ export default function AdminDashboard() {
         <label><strong>Fecha en Calendario (event_date):</strong></label>
         <input type="datetime-local" value={eventDate} onChange={(e) => setEventDate(e.target.value)} required style={{ padding: '8px' }} />
 
-        <div style={{ display: 'flex', gap: '15px' }}>
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <label><strong>Icono Visual:</strong></label>
-            <select value={visualIcon} onChange={(e) => setVisualIcon(e.target.value)} style={{ padding: '8px' }}>
-              <option value="Calendario">Calendario</option>
-              <option value="Fuego">Bautizados en Fuego</option>
-              <option value="Musica">Música / Alabanza</option>
-            </select>
-          </div>
-
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <label><strong>Estado:</strong></label>
-            <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ padding: '8px' }}>
-              <option value="Publicado (Visible en la Web)">Publicado (Visible en la Web)</option>
-              <option value="Borrador">Borrador (Oculto)</option>
-            </select>
-          </div>
-        </div>
-
         <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
           <button type="submit" disabled={loading} style={{ padding: '12px', background: '#007bff', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', flex: 1, fontWeight: 'bold' }}>
             {loading ? 'Guardando...' : editingId ? 'Actualizar Cambios del Evento' : 'Guardar y Publicar Evento'}
@@ -182,7 +156,7 @@ export default function AdminDashboard() {
             <div key={ev.id} style={{ border: '1px solid #ddd', padding: '15px', borderRadius: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'white' }}>
               <div>
                 <strong style={{ fontSize: '1.1em' }}>{ev.title}</strong> 
-                <div style={{ fontSize: '0.9em', color: '#555', margin: '4px 0' }}>🕒 {ev.date_label} | 📅 {new Date(ev.event_date).toLocaleDateString()}</div>
+                <div style={{ fontSize: '0.9em', color: '#555', margin: '4px 0' }}>🕒 {ev.date_label} | 📅 {ev.event_date ? new Date(ev.event_date).toLocaleDateString() : ''}</div>
                 <p style={{ margin: '4px 0 0 0', color: '#777', fontSize: '0.95em' }}>{ev.description}</p>
               </div>
               <div style={{ display: 'flex', gap: '10px' }}>
