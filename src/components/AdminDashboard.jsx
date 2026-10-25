@@ -1,141 +1,165 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 
-export default function AdminDashboard({ onLogout }) {
+export default function AdminDashboard() {
+  const [events, setEvents] = useState([]);
   const [title, setTitle] = useState('');
+  const [date, setDate] = useState('');
   const [description, setDescription] = useState('');
-  const [icon, setIcon] = useState('calendar');
-  const [dateLabel, setDateLabel] = useState('');
-  const [eventDate, setEventDate] = useState('');
-  const [status, setStatus] = useState('published');
-  
+  const [editingId, setEditingId] = useState(null); // Tracks which event is being edited
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState({ type: '', text: '' });
+  const [message, setMessage] = useState('');
 
-  const handleSaveEvent = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setMessage({ type: '', text: '' });
-
-    const newEvent = {
-      title: title,
-      description: description,
-      icon: icon,
-      date_label: dateLabel,
-      event_date: eventDate ? new Date(eventDate).toISOString() : null,
-      status: status
-    };
-
-    const { error } = await supabase
+  // 1. Fetch all events to display them in the admin dashboard
+  const fetchEvents = async () => {
+    const { data, error } = async await supabase
       .from('events')
-      .insert([newEvent]);
-
-    setLoading(false);
+      .select('*')
+      .order('date', { ascending: true });
 
     if (error) {
-      setMessage({ type: 'error', text: `Error guardando evento: ${error.message}` });
+      console.error('Error fetching events:', error);
     } else {
-      setMessage({ type: 'success', text: '¡Evento guardado exitosamente en la web!' });
-      setTitle('');
-      setDescription('');
-      setDateLabel('');
-      setEventDate('');
+      setEvents(data || []);
     }
   };
 
+  useEffect(() => {
+    fetchEvents();
+  }, []);
+
+  // 2. Handle Insert (Create) or Update (Edit)
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage('');
+
+    if (editingId) {
+      // Logic to UPDATE an existing event
+      const { error } = async await supabase
+        .from('events')
+        .update({ title, date, description })
+        .eq('id', editingId);
+
+      if (error) {
+        setMessage(`Error updating event: ${error.message}`);
+      } else {
+        setMessage('Event updated successfully!');
+        clearForm();
+        fetchEvents();
+      }
+    } else {
+      // Logic to INSERT a new event
+      const { error } = async await supabase
+        .from('events')
+        .insert([{ title, date, description }]);
+
+      if (error) {
+        setMessage(`Error creating event: ${error.message}`);
+      } else {
+        setMessage('Event created successfully!');
+        clearForm();
+        fetchEvents();
+      }
+    }
+    setLoading(false);
+  };
+
+  // 3. Logic to DELETE an event
+  const handleDelete = async (id) => {
+    if (window.confirm('Are you sure you want to remove this event?')) {
+      const { error } = async await supabase
+        .from('events')
+        .delete()
+        .eq('id', id);
+
+      if (error) {
+        alert(`Error deleting event: ${error.message}`);
+      } else {
+        fetchEvents();
+      }
+    }
+  };
+
+  // 4. Populate form fields for editing
+  const startEdit = (event) => {
+    setEditingId(event.id);
+    setTitle(event.title);
+    setDate(event.date);
+    setDescription(event.description || '');
+  };
+
+  // 5. Clear form and cancel edit state
+  const clearForm = () => {
+    setEditingId(null);
+    setTitle('');
+    setDate('');
+    setDescription('');
+  };
+
   return (
-    <div style={{ maxWidth: '600px', margin: '40px auto', padding: '20px', background: '#f9f9f9', borderRadius: '8px', color: '#333', fontFamily: 'sans-serif' }}>
+    <div style={{ padding: '20px', maxWidth: '800px', margin: '0 auto' }}>
+      <h2>{editingId ? '✍️ Edit Event' : '📅 Create New Event'}</h2>
       
-      {/* 🧭 Updated Navigation Layout Header Block */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '15px' }}>
-        <h2 style={{ margin: 0, fontSize: '20px', color: '#111' }}>Panel de Administración — Iglesia KABOD</h2>
+      {message && <p style={{ fontWeight: 'bold', color: message.includes('Error') ? 'red' : 'green' }}>{message}</p>}
+
+      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '40px' }}>
+        <input 
+          type="text" 
+          placeholder="Event Title" 
+          value={title} 
+          onChange={(e) => setTitle(e.target.value)} 
+          required 
+          style={{ padding: '8px' }}
+        />
+        <input 
+          type="date" 
+          value={date} 
+          onChange={(e) => setDate(e.target.value)} 
+          required 
+          style={{ padding: '8px' }}
+        />
+        <textarea 
+          placeholder="Event Description" 
+          value={description} 
+          onChange={(e) => setDescription(e.target.value)} 
+          style={{ padding: '8px', minHeight: '100px' }}
+        />
         <div style={{ display: 'flex', gap: '10px' }}>
-          {/* ⛪ Public Site Return Link */}
-          <a 
-            href="/" 
-            style={{ 
-              padding: '8px 14px', 
-              background: '#64748b', 
-              color: '#fff', 
-              textDecoration: 'none', 
-              borderRadius: '4px', 
-              fontSize: '14px', 
-              fontWeight: 'bold',
-              display: 'inline-block' 
-            }}
-          >
-            🏠 Ver Sitio Web
-          </a>
-          {/* 🚪 Session Logout Button */}
-          <button 
-            onClick={onLogout} 
-            style={{ 
-              padding: '8px 14px', 
-              background: '#dc3545', 
-              color: '#fff', 
-              border: 'none', 
-              borderRadius: '4px', 
-              cursor: 'pointer',
-              fontSize: '14px',
-              fontWeight: 'bold' 
-            }}
-          >
-            Salir
+          <button type="submit" disabled={loading} style={{ padding: '10px', background: '#007bff', color: 'white', border: 'none', cursor: 'pointer', flex: 1 }}>
+            {loading ? 'Saving...' : editingId ? 'Update Event' : 'Add Event'}
           </button>
+          {editingId && (
+            <button type="button" onClick={clearForm} style={{ padding: '10px', background: '#6c757d', color: 'white', border: 'none', cursor: 'pointer' }}>
+              Cancel
+            </button>
+          )}
         </div>
-      </div>
-
-      {message.text && (
-        <div style={{ padding: '10px', marginBottom: '15px', borderRadius: '4px', backgroundColor: message.type === 'success' ? '#d4edda' : '#f8d7da', color: message.type === 'success' ? '#155724' : '#721c24' }}>
-          {message.text}
-        </div>
-      )}
-
-      <form onSubmit={handleSaveEvent} style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-        <div>
-          <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px' }}>Título del Evento:</label>
-          <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} required style={{ width: '100%', padding: '8px', boxSizing: 'border-box', borderRadius: '4px', border: '1px solid #ccc' }} placeholder="Ej: Servicio de Adoración y Palabra" />
-        </div>
-
-        <div>
-          <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px' }}>Descripción:</label>
-          <textarea value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '100%', padding: '8px', boxSizing: 'border-box', borderRadius: '4px', border: '1px solid #ccc', height: '80px' }} placeholder="Detalles de la actividad..." />
-        </div>
-
-        <div style={{ display: 'flex', gap: '15px' }}>
-          <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px' }}>Texto de Horario/Día (date_label):</label>
-            <input type="text" value={dateLabel} onChange={(e) => setDateLabel(e.target.value)} required style={{ width: '100%', padding: '8px', boxSizing: 'border-box', borderRadius: '4px', border: '1px solid #ccc' }} placeholder="Ej: Domingos — 10:00 AM" />
-          </div>
-          <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px' }}>Fecha en Calendario (event_date):</label>
-            <input type="datetime-local" value={eventDate} onChange={(e) => setEventDate(e.target.value)} required style={{ width: '100%', padding: '8px', boxSizing: 'border-box', borderRadius: '4px', border: '1px solid #ccc' }} />
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', gap: '15px' }}>
-          <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px' }}>Icono Visual:</label>
-            <select value={icon} onChange={(e) => setIcon(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}>
-              <option value="calendar">Calendario</option>
-              <option value="clock">Reloj / Horario</option>
-              <option value="heart">Corazón / Ayuda</option>
-              <option value="book">Biblia / Estudio</option>
-            </select>
-          </div>
-          <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '5px' }}>Estado:</label>
-            <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ccc' }}>
-              <option value="published">Publicado (Visible en la Web)</option>
-              <option value="draft">Borrador (Oculto)</option>
-            </select>
-          </div>
-        </div>
-
-        <button type="submit" disabled={loading} style={{ padding: '12px', background: '#007bff', color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 'bold', cursor: 'pointer', marginTop: '10px' }}>
-          {loading ? 'Guardando...' : '💾 Guardar y Publicar Evento'}
-        </button>
       </form>
+
+      <h2>📋 Existing Events Management</h2>
+      {events.length === 0 ? (
+        <p>No upcoming events found.</p>
+      ) : (
+        <ul style={{ listStyle: 'none', padding: 0 }}>
+          {events.map((event) => (
+            <li key={event.id} style={{ border: '1px solid #ddd', padding: '15px', marginBottom: '10px', borderRadius: '4px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <strong>{event.title}</strong> — <small>{event.date}</small>
+                <p style={{ margin: '5px 0 0 0', color: '#666' }}>{event.description}</p>
+              </div>
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button onClick={() => startEdit(event)} style={{ padding: '5px 10px', background: '#ffc107', color: 'black', border: 'none', cursor: 'pointer', borderRadius: '3px' }}>
+                  Edit
+                </button>
+                <button onClick={() => handleDelete(event.id)} style={{ padding: '5px 10px', background: '#dc3545', color: 'white', border: 'none', cursor: 'pointer', borderRadius: '3px' }}>
+                  Remove
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
