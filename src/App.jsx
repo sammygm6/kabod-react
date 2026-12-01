@@ -1,20 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { supabase } from './lib/supabase';
+import React, { useState, useEffect } from "react";
+import { supabase } from "./lib/supabase";
 
 // Public Landing Page Sections
-import Header from './components/Header.jsx';
-import Hero from './components/Hero.jsx';
-import Schedule from './components/Schedule.jsx';
-import Events from './components/Events.jsx';
-import About from './components/About.jsx';
-import Giving from './components/Giving.jsx';
-import Location from './components/Location.jsx';
-import Footer from './components/Footer.jsx';
-import { testSupabaseConnection } from './lib/testSupabase';
+import Header from "./components/Header.jsx";
+import Hero from "./components/Hero.jsx";
+import Schedule from "./components/Schedule.jsx";
+import Events from "./components/Events.jsx";
+import About from "./components/About.jsx";
+import Giving from "./components/Giving.jsx";
+import Location from "./components/Location.jsx";
+import Footer from "./components/Footer.jsx";
+import { testSupabaseConnection } from "./lib/testSupabase";
 
 // Admin Flow Components
-import Login from './components/Login.jsx';
-import AdminDashboard from './components/AdminDashboard.jsx';
+import Login from "./components/Login.jsx";
+import AdminDashboard from "./components/AdminDashboard.jsx";
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -26,7 +26,7 @@ export default function App() {
 
     // 2. Check if the web link contains "?admin=true"
     const params = new URLSearchParams(window.location.search);
-    if (params.get('admin') === 'true') {
+    if (params.get("admin") === "true") {
       setIsAdminMode(true);
     }
 
@@ -36,7 +36,9 @@ export default function App() {
     });
 
     // 4. Listen for login/logout actions automatically
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
     });
 
