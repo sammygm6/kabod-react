@@ -1,10 +1,20 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 
+// Convert a stored timestamp to the local datetime input format.
+function toLocalDateTime(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (number) => String(number).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export default function AdminDashboard({ onLogout }) {
   const [events, setEvents] = useState([]);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [location, setLocation] = useState("");
   const [dateLabel, setDateLabel] = useState(""); // Maps to date_label
   const [eventDate, setEventDate] = useState(""); // Maps to event_date
 
@@ -36,12 +46,13 @@ export default function AdminDashboard({ onLogout }) {
     setLoading(true);
     setMessage("");
 
-    // Only sending columns we are 100% sure exist in your schema
+    // Save the event using the database column names.
     const payload = {
       title,
       description,
+      location: location.trim() || null,
       date_label: dateLabel,
-      event_date: eventDate,
+      event_date: new Date(eventDate).toISOString(),
       status: "published",
     };
 
@@ -90,14 +101,16 @@ export default function AdminDashboard({ onLogout }) {
     setEditingId(event.id);
     setTitle(event.title || "");
     setDescription(event.description || "");
+    setLocation(event.location || "");
     setDateLabel(event.date_label || "");
-    setEventDate(event.event_date || "");
+    setEventDate(toLocalDateTime(event.event_date));
   };
 
   const clearForm = () => {
     setEditingId(null);
     setTitle("");
     setDescription("");
+    setLocation("");
     setDateLabel("");
     setEventDate("");
   };
@@ -189,6 +202,18 @@ export default function AdminDashboard({ onLogout }) {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           style={{ padding: "8px", minHeight: "80px" }}
+        />
+
+        <label htmlFor="event-location">
+          <strong>Ubicación del Evento:</strong>
+        </label>
+        <input
+          id="event-location"
+          type="text"
+          placeholder="Ej: Ministerio KABOD o dirección del evento"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          style={{ padding: "8px" }}
         />
 
         <label>
@@ -292,6 +317,18 @@ export default function AdminDashboard({ onLogout }) {
                 >
                   {ev.description}
                 </p>
+                {ev.location && (
+                  <p
+                    style={{
+                      margin: "4px 0 0 0",
+                      color: "#0369a1",
+                      fontSize: "0.9em",
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    📍 {ev.location}
+                  </p>
+                )}
               </div>
               <div style={{ display: "flex", gap: "10px" }}>
                 <button

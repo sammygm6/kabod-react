@@ -142,6 +142,19 @@ export default function Events() {
               >
                 {event.date_label}
               </p>
+              {event.location && (
+                <p
+                  style={{
+                    color: "#475569",
+                    fontSize: "14px",
+                    fontWeight: "500",
+                    margin: "0 0 12px 0",
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  📍 {event.location}
+                </p>
+              )}
               <p
                 style={{
                   color: "#64748b",
