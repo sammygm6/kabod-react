@@ -38,11 +38,12 @@ export default function AdminDashboard() {
 
     // Only sending columns we are 100% sure exist in your schema
     const payload = {
-      title,
-      description,
-      date_label: dateLabel,
-      event_date: eventDate
-    };
+  title,
+  description,
+  date_label: dateLabel,
+  event_date: eventDate,
+  status: 'published'
+};
 
     if (editingId) {
       const { error } = await supabase
