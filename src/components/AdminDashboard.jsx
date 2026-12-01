@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ onLogout }) {
   const [events, setEvents] = useState([]);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -120,6 +120,21 @@ export default function AdminDashboard() {
         }}
       >
         <h2>Panel de Administración — Iglesia KABOD</h2>
+        <button
+          type="button"
+          onClick={onLogout}
+          style={{
+            padding: "8px 14px",
+            background: "#dc2626",
+            color: "#ffffff",
+            border: "none",
+            borderRadius: "6px",
+            cursor: "pointer",
+            fontWeight: "500",
+          }}
+        >
+          Cerrar sesión
+        </button>
       </div>
 
       {message && (
@@ -311,6 +326,27 @@ export default function AdminDashboard() {
           ))}
         </div>
       )}
+      <div
+        style={{
+          marginTop: "40px",
+          paddingTop: "20px",
+          paddingBottom: "20px",
+          borderTop: "1px solid #e2e8f0",
+          textAlign: "center",
+        }}
+      >
+        <a
+          href="/"
+          style={{
+            color: "#0369a1",
+            textDecoration: "none",
+            fontSize: "14px",
+            fontWeight: "500",
+          }}
+        >
+          ← Volver al sitio web
+        </a>
+      </div>
     </div>
   );
 }

@@ -147,6 +147,20 @@ export default function Login({ onLoginSuccess }) {
           {loading ? "Verificando..." : "Iniciar Sesión"}
         </button>
       </form>
+      <a
+        href="/"
+        style={{
+          display: "block",
+          textAlign: "center",
+          marginTop: "25px",
+          color: "#0369a1",
+          textDecoration: "none",
+          fontSize: "14px",
+          fontWeight: "500",
+        }}
+      >
+        ← Volver al sitio web
+      </a>
     </div>
   );
 }
