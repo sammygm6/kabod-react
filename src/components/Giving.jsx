@@ -1,6 +1,7 @@
 import React from "react";
 
 export default function Giving() {
+  const paypalEnabled = false;
   const paypalMeLink = "https://paypal.me";
 
   return (
@@ -226,78 +227,96 @@ export default function Giving() {
           </div>
 
           {/* CARD 2: PAYPAL / CARD */}
-          <div
+          {paypalEnabled && (
+            <div
+              style={{
+                backgroundColor: "#1e293b",
+                padding: "40px 30px",
+                borderRadius: "16px",
+                border: "1px solid #334155",
+                width: "100%",
+                maxWidth: "420px",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                boxShadow: "0 10px 25px rgba(0,0,0,0.2)",
+              }}
+            >
+              <div>
+                <div style={{ fontSize: "40px", marginBottom: "20px" }}>💳</div>
+                <h3
+                  style={{
+                    fontSize: "24px",
+                    fontWeight: "bold",
+                    margin: "0 0 10px 0",
+                    color: "#fff",
+                  }}
+                >
+                  PayPal o Tarjeta
+                </h3>
+                <p
+                  style={{
+                    color: "#94a3b8",
+                    fontSize: "14px",
+                    lineHeight: "1.5",
+                    margin: "0 0 25px 0",
+                  }}
+                >
+                  Si prefiere usar una tarjeta de crédito, débito o su cuenta de
+                  PayPal, use nuestro enlace seguro de recaudación digital.
+                </p>
+              </div>
+
+              <div>
+                <a
+                  href={paypalMeLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: "block",
+                    backgroundColor: "#0070ba",
+                    color: "#ffffff",
+                    textDecoration: "none",
+                    padding: "14px 20px",
+                    borderRadius: "8px",
+                    fontWeight: "bold",
+                    fontSize: "16px",
+                    textAlign: "center",
+                    marginBottom: "15px",
+                  }}
+                >
+                  🌐 Donar vía PayPal
+                </a>
+                <p
+                  style={{
+                    color: "#64748b",
+                    fontSize: "12px",
+                    margin: 0,
+                    textAlign: "center",
+                  }}
+                >
+                  Acepta las principales tarjetas bancarias internacionales.
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {!paypalEnabled && (
+          <p
             style={{
-              backgroundColor: "#1e293b",
-              padding: "40px 30px",
-              borderRadius: "16px",
-              border: "1px solid #334155",
-              width: "100%",
-              maxWidth: "420px",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              boxShadow: "0 10px 25px rgba(0,0,0,0.2)",
+              color: "#94a3b8",
+              fontSize: "14px",
+              lineHeight: "1.6",
+              maxWidth: "600px",
+              margin: "25px auto 0",
             }}
           >
-            <div>
-              <div style={{ fontSize: "40px", marginBottom: "20px" }}>💳</div>
-              <h3
-                style={{
-                  fontSize: "24px",
-                  fontWeight: "bold",
-                  margin: "0 0 10px 0",
-                  color: "#fff",
-                }}
-              >
-                PayPal o Tarjeta
-              </h3>
-              <p
-                style={{
-                  color: "#94a3b8",
-                  fontSize: "14px",
-                  lineHeight: "1.5",
-                  margin: "0 0 25px 0",
-                }}
-              >
-                Si prefiere usar una tarjeta de crédito, débito o su cuenta de
-                PayPal, use nuestro enlace seguro de recaudación digital.
-              </p>
-            </div>
-
-            <div>
-              <a
-                href={paypalMeLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: "block",
-                  backgroundColor: "#0070ba",
-                  color: "#ffffff",
-                  textDecoration: "none",
-                  padding: "14px 20px",
-                  borderRadius: "8px",
-                  fontWeight: "bold",
-                  fontSize: "16px",
-                  textAlign: "center",
-                  marginBottom: "15px",
-                }}
-              >
-                🌐 Donar vía PayPal
-              </a>
-              <p
-                style={{
-                  color: "#64748b",
-                  fontSize: "12px",
-                  margin: 0,
-                  textAlign: "center",
-                }}
-              >
-                Acepta las principales tarjetas bancarias internacionales.
-              </p>
-            </div>
-          </div>
-        </div>
+            Las donaciones por PayPal y tarjeta no están disponibles
+            temporalmente. Puede continuar realizando sus diezmos y
+            ofrendas por Zelle. Gracias por su comprensión.
+          </p>
+        )}
       </div>
     </section>
   );
